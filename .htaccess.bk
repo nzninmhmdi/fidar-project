@@ -1,0 +1,103 @@
+# ==============================================
+# WordPress + Elementor + WooCommerce Optimized
+# HostPapa .htaccess Configuration
+# ==============================================
+
+# BEGIN WordPress
+# The directives (lines) between "BEGIN WordPress" and "END WordPress" are
+# dynamically generated, and should only be modified via WordPress filters.
+# Any changes to the directives between these markers will be overwritten.
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteBase /
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /index.php [L]
+</IfModule>
+
+# END WordPress
+
+
+# ==============================================
+# PHP & Server Limits (prevent import / upload errors)
+# ==============================================
+<IfModule mod_php.c>
+    php_value max_execution_time 600
+    php_value max_input_time 600
+    php_value memory_limit 512M
+    php_value upload_max_filesize 256M
+    php_value post_max_size 256M
+    php_value max_input_vars 5000
+</IfModule>
+
+
+# ==============================================
+# Allow media files to be accessed (fix 533 / 403)
+# ==============================================
+<FilesMatch "\.(jpg|jpeg|png|gif|webp|svg|pdf|mp4|mp3|ico|woff|woff2|ttf|eot|css|js)$">
+    <IfModule mod_headers.c>
+        Header set Access-Control-Allow-Origin "*"
+    </IfModule>
+</FilesMatch>
+
+
+# ==============================================
+# Cache & Compression (improves speed)
+# ==============================================
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+    ExpiresByType text/html "access plus 1 day"
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/plain
+    AddOutputFilterByType DEFLATE text/html
+    AddOutputFilterByType DEFLATE text/xml
+    AddOutputFilterByType DEFLATE text/css
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/x-javascript
+</IfModule>
+
+
+# ==============================================
+# Security Enhancements
+# ==============================================
+# Disable directory browsing
+Options -Indexes
+
+# Protect sensitive files
+<FilesMatch "(\.htaccess|\.htpasswd|wp-config\.php|php.ini|error_log)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Block XML-RPC attacks (optional)
+<Files xmlrpc.php>
+    Order Deny,Allow
+    Deny from all
+</Files>
+
+
+# ==============================================
+# CDN & Proxy Compatibility (fix Error 533)
+# ==============================================
+<IfModule mod_headers.c>
+    Header set Connection keep-alive
+    Header always unset Proxy
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+</IfModule>
+php_value upload_max_filesize 1024M
+php_value post_max_size 1024M
+php_value max_execution_time 300
+php_value max_input_time 300
